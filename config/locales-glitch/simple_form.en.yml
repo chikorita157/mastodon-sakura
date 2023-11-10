@@ -25,6 +25,7 @@ en:
         bubble_topic_feed_access: Access to hashtag and link feeds featuring bubble posts
         setting_visible_reactions: Number of visible emoji reactions
       notification_emails:
+        reaction: Someone reacted to your post
         trending_link: New trending link requires review
         trending_status: New trending post requires review
         trending_tag: New trending tag requires review
