@@ -91,6 +91,7 @@ namespace :admin do
     resource :external, only: [:show, :update], controller: 'external'
     resource :other, only: [:show, :update], controller: 'other'
     resource :crawlers, only: [:show, :update], controller: 'crawlers'
+    resource :others, only: [:show, :update], controller: 'others'
   end
 
   resources :site_uploads, only: [:destroy]
