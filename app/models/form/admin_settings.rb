@@ -57,6 +57,7 @@ class Form::AdminSettings
     opt_in_server_directory
     opt_in_server_recommendation
     reject_pattern
+    reject_blurhash
   ).freeze
 
   INTEGER_KEYS = %i(
