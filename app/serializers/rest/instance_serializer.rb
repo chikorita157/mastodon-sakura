@@ -119,6 +119,10 @@ class REST::InstanceSerializer < ActiveModel::Serializer
         max_reactions: StatusReactionValidator::LIMIT,
       },
 
+      gif_search: {
+        enabled: GifService.configured?,
+      },
+
       timelines_access: {
         live_feeds: {
           local: Setting.local_live_feed_access,
