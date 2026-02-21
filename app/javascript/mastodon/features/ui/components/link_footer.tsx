@@ -21,6 +21,19 @@ export const LinkFooter: React.FC<{
   return (
     <footer className={classes.wrapper} data-context={context}>
       <section>
+        <p>
+          Used to Twitter and Mastodon FE too hard? Try our <a href="https://elk.sakurajima.moe/">Elk Frontend</a>
+        </p>
+        <p>
+          <strong>Sakurajima is a donor sponsored instance.</strong> You can support us at:
+          {' '}
+           <a key='paypal' href='https://www.paypal.com/donate/?hosted_button_id=HREN4ATRLZ54S'>Paypal</a>
+          {' · '}
+          <a key='kofi' href='https://ko-fi.com/V7V8GAJR9'>Ko-Fi</a>
+          {' · '}
+          <a key='patreon' href='https://www.patreon.com/sakurajimamastodon'>Patreon</a>
+          </p>
+        <p>
         <h2 className={classes.heading}>{`${domain}:`}</h2>
         <ul className={classes.list}>
           {context !== 'about' && (
@@ -34,6 +47,27 @@ export const LinkFooter: React.FC<{
               </Link>
             </li>
           )}
+          <li>
+            <a href='https://sakurajima.social' target='_blank' rel='noopener'>
+              Misskey
+            </a>
+          </li>
+          <li>
+            <a href='https://forums.sakurajima.moe' target='_blank' rel='noopener'>
+              Forums
+            </a>
+          </li>
+          <li>
+            <a href='https://joinsakurajima.org' target='_blank' rel='noopener'>
+              Main Website
+            </a>
+          </li>
+          <li>
+            <a href='https://usuzakuraya.us' target='_blank' rel='noopener'>
+              Pixelfed
+            </a>
+          </li>
+          <h2 className={classes.heading}>{`${domain}:`}</h2>
           {statusPageUrl && (
             <li>
               <a href={statusPageUrl} target='_blank' rel='noopener'>
