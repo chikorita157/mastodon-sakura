@@ -1,0 +1,16 @@
+#!/bin/bash
+
+set -eux
+
+export NODE_ENV=production
+export RAILS_ENV=production
+
+export ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY=FAKE_DO_NOT_USE_aPkJRHfmOgSx7HyItJsI32CfBqPcZgGv
+export ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT=FAKE_DO_NOT_USE_fkaXv1bpvC0LprYrAM2OfEb0fNtl6o8W
+export ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY=FAKE_DO_NOT_USE_w1UoaI2VZW1Zo3SoS1BIs4PcpvYVAow9
+
+bundle exec rake assets:clobber
+bundle exec rake assets:precompile
+
+export RAILS_ENV=test
+bundle exec rake spec
