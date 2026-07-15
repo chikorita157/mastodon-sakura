@@ -1349,6 +1349,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_145826) do
     t.bigint "ordered_media_attachment_ids", array: true
     t.bigint "poll_id"
     t.integer "quote_approval_policy", default: 0, null: false
+    t.bigint "quote_id"
     t.bigint "reblog_of_id"
     t.boolean "reply", default: false, null: false
     t.boolean "sensitive", default: false, null: false
