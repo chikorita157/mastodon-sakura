@@ -54,7 +54,7 @@ require_relative '../lib/json-canonicalization/floats_fix'
 
 require_relative '../lib/treehouse/automod'
 
-Dotenv::Railtie.load
+Dotenv::Rails.load
 
 Bundler.require(:pam_authentication) if ENV['PAM_ENABLED'] == 'true'
 
