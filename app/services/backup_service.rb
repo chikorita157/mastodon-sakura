@@ -69,6 +69,7 @@ class BackupService < BaseService
   end
 
   def build_zip_file(file)
+    Zip.write_zip64_support = true
     Zip::File.open(file, create: true) do |zip|
       dump_outbox!(zip)
       dump_media_attachments!(zip)
