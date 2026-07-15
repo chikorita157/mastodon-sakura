@@ -271,6 +271,8 @@ GEM
     fog-openstack (1.1.5)
       fog-core (~> 2.1)
       fog-json (>= 1.0)
+    foreman (0.90.0)
+      thor (~> 1.4)
     formatador (1.2.3)
       reline
     forwardable (1.4.0)
@@ -987,6 +989,7 @@ DEPENDENCIES
   flatware-rspec
   fog-core (<= 2.6.0)
   fog-openstack (~> 1.0)
+  foreman
   haml-rails (~> 3.0)
   haml_lint
   hcaptcha (~> 7.1)
