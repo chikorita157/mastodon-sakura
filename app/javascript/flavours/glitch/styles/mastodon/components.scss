@@ -590,7 +590,10 @@ body > [data-popover-placement] {
     align-items: stretch;
 
     &__border {
-      background: url('@/images/warning-stripes.svg') repeat-y;
+      /*
+      background: url('~images/warning-stripes.svg') repeat-y;
+      */
+      background: var(--color-border-primary);
       width: 5px;
       flex: 0 0 auto;
     }
