@@ -11,6 +11,7 @@ module Mastodon::CLI
     VALID_PATH_SEGMENTS_SIZE = [7, 10].freeze
 
     option :days, type: :numeric, default: 7, aliases: [:d]
+    option :days_limit, type: :numeric, default: nil
     option :prune_profiles, type: :boolean, default: false
     option :remove_headers, type: :boolean, default: false
     option :include_follows, type: :boolean, default: false
@@ -42,9 +43,10 @@ module Mastodon::CLI
 
       fail_with_message '--include-follows can only be used with --prune-profiles or --remove-headers' if options[:include_follows] && !(options[:prune_profiles] || options[:remove_headers])
       time_ago = options[:days].days.ago
+      time_limit = options[:days_limit]&.days&.ago
 
       if options[:prune_profiles] || options[:remove_headers]
-        processed, aggregate = parallelize_with_progress(Account.remote.where({ last_webfingered_at: ..time_ago, updated_at: ..time_ago })) do |account|
+        processed, aggregate = parallelize_with_progress(Account.remote.where({ last_webfingered_at: time_limit..time_ago, updated_at: time_limit..time_ago })) do |account|
           next if !options[:include_follows] && Follow.where(account: account).or(Follow.where(target_account: account)).exists?
           next if account.avatar.blank? && account.header.blank?
           next if options[:remove_headers] && account.header.blank?
@@ -65,7 +67,7 @@ module Mastodon::CLI
       end
 
       unless options[:prune_profiles] || options[:remove_headers]
-        attachment_scope = MediaAttachment.cached.remote.where(created_at: ..time_ago)
+        attachment_scope = MediaAttachment.cached.remote.where(created_at: time_limit..time_ago)
 
         attachment_scope = attachment_scope.without_local_interaction if options[:keep_interacted]
 
