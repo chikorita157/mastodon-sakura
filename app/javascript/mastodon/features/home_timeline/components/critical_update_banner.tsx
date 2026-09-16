@@ -9,7 +9,7 @@ export const CriticalUpdateBanner: FC = () => {
     return null;
   }
   return (
-    <div className='warning-banner'>
+    <div className='warning-banner th-critical-security-update'>
       <div className='warning-banner__message'>
         <FormattedMessage
           id='home.pending_critical_update.title'
