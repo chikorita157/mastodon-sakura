@@ -4,7 +4,8 @@ variables:
     STREAMING_IMAGE: gitea.treehouse.systems/treehouse/mastodon-streaming
     DATE_COMMAND: export COMMIT_DATE=$(date -u -Idate -d @$(git show -s --format=%ct))
   docker-step: &docker-step
-    image: docker:rc-git
+    image: gitea.treehouse.systems/treehouse/containers/container-builder-pack:latest@sha256:fd9dac3ddc6b2dffc47ae202b299568f8b7f87e1a24d4c51393827daa6b21574
+    pull: true
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
@@ -16,6 +17,7 @@ clone:
     settings:
       partial: true
       lfs: false
+      recursive: false
 
 steps:
   output:
@@ -63,3 +65,20 @@ steps:
       REGISTRY_USER: treehouse-build-bot
       REGISTRY_SECRET:
         from_secret: treehouse-build-bot-token
+
+  webhook:
+    <<: *docker-step
+    when:
+      - event: [push, tag]
+        evaluate: |-
+          CI_REPO == 'treehouse/mastodon' && (
+            CI_COMMIT_BRANCH == CI_REPO_DEFAULT_BRANCH
+            || CI_COMMIT_BRANCH startsWith "treehouse/deploy-"
+          )
+    commands:
+      - eval $DATE_COMMAND
+      - TAG=$${COMMIT_DATE}.$CI_COMMIT_SHA SERVER_IMAGE=$SERVER_IMAGE STREAMING_IMAGE=$STREAMING_IMAGE ./bin/build-tools.sh webhook
+    environment:
+      <<: *docker-environment
+      DISCORD_WEBHOOK_URL:
+        from_secret: discord-webhook-url
