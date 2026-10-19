@@ -52,7 +52,6 @@ ARG GID="991"
 ENV \
   MASTODON_VERSION_PRERELEASE="${MASTODON_VERSION_PRERELEASE}" \
   MASTODON_VERSION_METADATA="${MASTODON_VERSION_METADATA}" \
-  SOURCE_COMMIT="${SOURCE_COMMIT}" \
   RAILS_SERVE_STATIC_FILES="${RAILS_SERVE_STATIC_FILES}" \
   RUBY_YJIT_ENABLE="${RUBY_YJIT_ENABLE}" \
   TZ="${TZ}"
@@ -80,25 +79,13 @@ ARG TARGETPLATFORM
 
 RUN echo "Target platform is $TARGETPLATFORM"
 
-RUN \
-  # Remove automatic apt cache Docker cleanup scripts
-  rm -f /etc/apt/apt.conf.d/docker-clean; \
-  # Sets timezone
-  echo "${TZ}" > /etc/localtime; \
-  # Creates mastodon user/group and sets home directory
-  groupadd -g "${GID}" mastodon; \
-  useradd -l -u "${UID}" -g "${GID}" -m -d /opt/mastodon mastodon; \
-  # Creates /mastodon symlink to /opt/mastodon
-  ln -s /opt/mastodon /mastodon;
-
-# Set /opt/mastodon as working directory
-WORKDIR /opt/mastodon
-
 # hadolint ignore=DL3008,DL3005
 RUN \
   # Mount Apt cache and lib directories from Docker buildx caches
   --mount=type=cache,id=apt-cache-${TARGETPLATFORM},target=/var/cache/apt,sharing=locked \
   --mount=type=cache,id=apt-lib-${TARGETPLATFORM},target=/var/lib/apt,sharing=locked \
+  # Remove automatic apt cache Docker cleanup scripts
+  rm -f /etc/apt/apt.conf.d/docker-clean; \
   # Update package list and upgrade system packages
   apt-get update; \
   apt-get dist-upgrade -yq; \
@@ -155,6 +142,19 @@ RUN \
   apt-get purge -y \
   patchelf \
   ;
+
+# th: improve container caching
+RUN \
+  # Sets timezone
+  echo "${TZ}" > /etc/localtime; \
+  # Creates mastodon user/group and sets home directory
+  groupadd -g "${GID}" mastodon; \
+  useradd -l -u "${UID}" -g "${GID}" -m -d /opt/mastodon mastodon; \
+  # Creates /mastodon symlink to /opt/mastodon
+  ln -s /opt/mastodon /mastodon;
+
+# Set /opt/mastodon as working directory
+WORKDIR /opt/mastodon
 
 # Build stage for media libraries (libvips, ffmpeg)
 FROM ${BASE_REGISTRY}/ruby:${RUBY_VERSION}-slim-${DEBIAN_VERSION} AS media-build
@@ -294,6 +294,7 @@ RUN \
   --mount=type=cache,id=apt-cache-${TARGETPLATFORM},target=/var/cache/apt,sharing=locked \
   --mount=type=cache,id=apt-lib-${TARGETPLATFORM},target=/var/lib/apt,sharing=locked \
   # Install build tools and bundler dependencies from APT
+  apt-get update; \
   apt-get install -y --no-install-recommends \
   build-essential \
   git \
@@ -341,9 +342,6 @@ FROM ruby-build AS precompiler
 
 ARG TARGETPLATFORM
 
-# Copy Mastodon sources into layer
-COPY . /opt/mastodon/
-
 # Copy Node.js binaries/libraries into layer
 COPY --from=node /usr/local/bin /usr/local/bin
 COPY --from=node /usr/local/lib /usr/local/lib
@@ -356,6 +354,9 @@ RUN \
   rm -f /usr/local/bin/yarn*; \
   # Install Corepack
   npm i -g corepack;
+
+# Copy Mastodon sources into layer
+COPY . /opt/mastodon/
 
 # hadolint ignore=DL3008
 RUN \
@@ -383,6 +384,8 @@ RUN \
 FROM ruby AS mastodon
 
 ARG TARGETPLATFORM
+ARG SOURCE_COMMIT=""
+ARG SOURCE_TAG=""
 
 # Copy Mastodon sources into final layer
 COPY . /opt/mastodon/
@@ -416,6 +419,10 @@ RUN \
   chown mastodon:mastodon /opt/mastodon/public/system; \
   # Set Mastodon user as owner of tmp folder
   chown -R mastodon:mastodon /opt/mastodon/tmp;
+
+ENV \
+  SOURCE_COMMIT="${SOURCE_COMMIT}" \
+  SOURCE_TAG="${SOURCE_TAG}"
 
 # Set the running user for resulting container
 USER mastodon
