@@ -32,7 +32,7 @@ export const LinkFooter: React.FC<{
           <a key='kofi' href='https://ko-fi.com/V7V8GAJR9'>Ko-Fi</a>
           {' · '}
           <a key='patreon' href='https://www.patreon.com/sakurajimamastodon'>Patreon</a>
-          </p>
+        </p>
         <p>
         <h2 className={classes.heading}>{`${domain}:`}</h2>
         <ul className={classes.list}>
@@ -67,7 +67,6 @@ export const LinkFooter: React.FC<{
               Pixelfed
             </a>
           </li>
-          <h2 className={classes.heading}>{`${domain}:`}</h2>
           {statusPageUrl && (
             <li>
               <a href={statusPageUrl} target='_blank' rel='noopener'>
@@ -112,6 +111,7 @@ export const LinkFooter: React.FC<{
             </li>
           )}
         </ul>
+        </p>
       </section>
       <section>
         <h2 className={classes.heading}>Mastodon:</h2>

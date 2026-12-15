@@ -111,6 +111,7 @@ export const LinkFooter: React.FC<{
             </li>
           )}
         </ul>
+        </p>
       </section>
       <section>
         <h2 className={classes.heading}>Mastodon:</h2>
